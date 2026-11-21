@@ -714,6 +714,36 @@ li.select2-selection__choice  {
     text-shadow: none;
 }
 
+.notice {
+    margin-top: 10px;
+    margin-bottom: 10px;
+    width: 100%;
+    border: 1px solid #F38E16;
+    padding: 10px;
+    text-align: center;
+}
+
+.notice > p:last-child {
+    margin-bottom: 0;
+}
+
+.archive-toggle {
+    border: 1px solid #F38E16;
+    border-radius: 0;
+    color: #F38E16;
+}
+
+.archive-toggle:hover,
+.archive-toggle:focus {
+    background-color: #F38E16;
+    color: #000;
+}
+
+.archive-toggle[aria-expanded="true"] .archive-toggle-show,
+.archive-toggle[aria-expanded="false"] .archive-toggle-hide {
+    display: none;
+}
+
 /* Responsive Ads */
 
 .ad-blocked {

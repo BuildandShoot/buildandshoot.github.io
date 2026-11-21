@@ -437,37 +437,45 @@ function getLauncherReleases(callback, tag) {
   );
 }
 
-function getOpenspadesReleases(callback, tag) {
+// One archive per platform and architecture. Anything unlisted is skipped.
+var ZEROSPADES_BUILDS = [
+  { match: /windows-x64/i, platform: PLATFORM.WINDOWS, variant: "64-bit" },
+  { match: /windows-x86/i, platform: PLATFORM.WINDOWS, variant: "32-bit" },
+  { match: /macos-arm64/i, platform: PLATFORM.OSX, variant: "Apple Silicon" },
+  { match: /macos-intel/i, platform: PLATFORM.OSX, variant: "Intel" },
+  { match: /linux-ubuntu/i, platform: PLATFORM.LINUX, variant: "Ubuntu" },
+  { match: /linux-nix/i, platform: PLATFORM.LINUX, variant: "Nix" },
+];
+
+function getZerospadesReleases(callback, tag) {
   var releases = [];
 
   $.get(
-    "https://api.github.com/repos/yvt/openspades/releases/latest",
+    "https://api.github.com/repos/siecvi/zerospades/releases/latest",
     function (response) {
       var version = response.tag_name;
 
       for (var i = 0; i < response.assets.length; i++) {
         var asset = response.assets[i];
 
-        if (
-          asset.content_type == "application/zip" ||
-          asset.content_type == "application/x-zip-compressed"
-        ) {
-          var platform;
+        for (var j = 0; j < ZEROSPADES_BUILDS.length; j++) {
+          var build = ZEROSPADES_BUILDS[j];
 
-          if (asset.name.match(/osx/i)) {
-            platform = PLATFORM.OSX;
-          } else if (asset.name.match(/windows/i)) {
-            platform = PLATFORM.WINDOWS;
-          }
+          if (!asset.name.match(build.match)) continue;
 
           var release = new Release(
             asset.name,
             version,
             asset.created_at,
-            platform,
+            {
+              value: build.platform.value,
+              name: build.platform.name + " (" + build.variant + ")",
+              fontawesome: build.platform.fontawesome,
+            },
             asset.browser_download_url
           );
           releases.push(release);
+          break;
         }
       }
 

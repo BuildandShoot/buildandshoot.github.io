@@ -15,35 +15,52 @@ js:
 
         <div class="col-md-10 col-sm-12" data-adblock-class="col-xs-12">
 
-            <div class="no-horizontal-margin">
-                <h3 class="text-center">Build and Shoot Launcher</h3>
+            <div id="zerospades" class="no-horizontal-margin">
+                <h3 class="text-center">ZeroSpades</h3>
                 <div class="heading-hr"></div>
-                <p>Our launcher supports all versions of the original Ace of Spades Classic "Voxlap" client (0.1 through 0.76) and automatically runs the host server's required version.</p>
-                <div id="launcher-container" class="download-container"></div>
+                <p class="text-center">ZeroSpades is an actively maintained open source client for all AoS 0.75 and 0.76 servers. Runs on Windows, Mac, and Linux. See <a href="https://zerospades.github.io/" rel="noopener">zerospades.github.io</a> for documentation and support.</p>
+                <div id="zerospades-container" class="download-container"></div>
+            </div>
+            <div id="piqueserver" class="row no-horizontal-margin">
+                <h3 class="text-center">Piqueserver</h3>
+                <div class="heading-hr"></div>
+                <p class="text-center">Piqueserver is an actively maintained fork of PySnip, bringing more stability, bugfixes, and new features.</p>
+                <div id="piqueserver-container" class="download-container"></div>
             </div>
             <div class="row no-horizontal-margin">
-                <h3 class="text-center">OpenSpades</h3>
+                <h2 class="text-center">Archive</h2>
                 <div class="heading-hr"></div>
-                <p>OpenSpades is an open source OpenGL-based alternative client by yvt that can be used to play on all AoS 0.75 and AoS 0.76 servers. Runs on Windows, Mac, and Linux. Improved graphics, higher system requirements.</p>
-                <div id="openspades-container" class="download-container"></div>
+                <div id="archive-notice" class="notice" role="note">
+                    <p>Everything below is kept for archival and historical purposes. These projects are no longer maintained and receive no feature or security updates, so they are not recommended for general use.</p>
+                    <p>If you just want to play, use <a href="#zerospades">ZeroSpades</a>. If you are setting up a server, use <a href="#piqueserver">Piqueserver</a>.</p>
+                </div>
+                <p class="text-center">
+                    <a class="btn archive-toggle" role="button" data-toggle="collapse" href="#archive-downloads" aria-expanded="false" aria-controls="archive-downloads">
+                        <i class="fa fa-archive" aria-hidden="true"></i>
+                        <span class="archive-toggle-show">Show archived downloads</span>
+                        <span class="archive-toggle-hide">Hide archived downloads</span>
+                    </a>
+                </p>
+            </div>
+            <div class="collapse" id="archive-downloads">
+            <div class="row no-horizontal-margin">
+                <h3 class="text-center">Build and Shoot Launcher</h3>
+                <div class="heading-hr"></div>
+                <p class="text-center">Our launcher supports all versions of the original Ace of Spades Classic "Voxlap" client (0.1 through 0.76) and automatically runs the host server's required version.</p>
+                <div id="launcher-container" class="download-container"></div>
             </div>
             <div class="row no-horizontal-margin">
                 <h3 class="text-center">Voxlap Standalone Installers</h3>
                 <div class="heading-hr"></div>
-                <p>Voxlap is the original engine used for Ace of Spades up through v0.76. If you played the game during the early beta stages, this is what you're looking for.</p>
+                <p class="text-center">Voxlap is the original engine used for Ace of Spades up through v0.76. If you played the game during the early beta stages, this is what you're looking for.</p>
                 <div id="voxlap-container" class="download-container"></div>
             </div>
             <div class="row no-horizontal-margin">
                 <h3 class="text-center">PySnip Server</h3>
                 <div class="heading-hr"></div>
-                <p>PySnip is a robust, open-source and cross-platform server implementation for Ace of Spades. It is fully customizable with extensions and scripts.</p>
+                <p class="text-center">PySnip is a robust, open-source and cross-platform server implementation for Ace of Spades. It is fully customizable with extensions and scripts.</p>
                 <div id="pysnip-container" class="download-container"></div>
             </div>
-            <div class="row no-horizontal-margin">
-                <h3 class="text-center">Piqueserver</h3>
-                <div class="heading-hr"></div>
-                <p>Piqueserver is an actively maintained fork of PySnip, bringing more stability, bugfixes, and new features.</p>
-                <div id="piqueserver-container" class="download-container"></div>
             </div>
         </div>
 
@@ -86,21 +103,25 @@ js:
         </div>
     </div>
     <div id="{u{release_name}u}-requirements-tab" class="tab-pane fade">
-        <div class="col-sm-6">
-            <h3>Minimum</h3>
-            <ul>
-              {u{#minimum_specs}u}
-                <li>{u{.}u}</li>
-              {u{/minimum_specs}u}
-            </ul>
-        </div>
-        <div class="col-sm-6">
-            <h3>Recommended</h3>
-            <ul>
-              {u{#recommended_specs}u}
-                <li>{u{.}u}</li>
-              {u{/recommended_specs}u}
-            </ul>
+        <div class="row">
+            <div class="{u{minimum_class}u}">
+                <h3>Minimum</h3>
+                <ul>
+                  {u{#minimum_specs}u}
+                    <li>{u{.}u}</li>
+                  {u{/minimum_specs}u}
+                </ul>
+            </div>
+            {u{#has_recommended}u}
+            <div class="col-sm-6">
+                <h3>Recommended</h3>
+                <ul>
+                  {u{#recommended_specs}u}
+                    <li>{u{.}u}</li>
+                  {u{/recommended_specs}u}
+                </ul>
+            </div>
+            {u{/has_recommended}u}
         </div>
     </div>
 </div>
@@ -117,10 +138,16 @@ js:
 
 <script type="text/javascript">
 function populateDownloads(release_name, minimum_specs, recommended_specs) {
+    // Omit the recommended column when there is nothing to put in it, and let
+    // minimum take the full width.
+    var has_recommended = !!(recommended_specs && recommended_specs.length);
+
     var templateData = {
                 release_name : release_name,
                 minimum_specs: minimum_specs,
-                recommended_specs: recommended_specs
+                recommended_specs: recommended_specs,
+                has_recommended: has_recommended,
+                minimum_class: has_recommended ? "col-sm-6" : "col-sm-12"
             }
 
     var downloadTemplate = $('#download-template').html();
@@ -159,17 +186,8 @@ function gotReleases(releases, tag) {
 
 $(document).ready(function () {
 
-    populateDownloads("launcher", 
-        ['Windows XP or later', 
-        'Microsoft .NET Framework 3.5'], 
-
-        ['Windows 7 or later', 
-        'Microsoft .NET Framework 3.5']);
-
-    getLauncherReleases(gotReleases, "launcher");
-
-    populateDownloads("openspades", 
-        ['Windows Vista or later, OS X, or Linux',
+    populateDownloads("zerospades",
+        ['Windows (32-bit or 64-bit), macOS 12 or later, or Linux',
         '1GHz dual-core processor',
         'GPU: 512MB or more VRAM',
         'GPU (Intel): Intel HD Graphics 3000 or better',
@@ -187,25 +205,33 @@ $(document).ready(function () {
         'GPU (AMD): Radeon R9 280X',
         '2GB RAM',
         'Mouse input']); 
-    getOpenspadesReleases(gotReleases, "openspades");
-
-    populateDownloads("pysnip", 
-        ['Python 2.7'],
-
-        ['Python 2.7']);
-    getPysnipReleases(gotReleases, "pysnip");
+    getZerospadesReleases(gotReleases, "zerospades");
 
     populateDownloads("piqueserver",
-        ['Python 2.7 (v0.1.3 and earlier)',
-         'Python 3.4 (newer releases)'],
+        ['Python 3.10'],
 
-        ['>= Python 3.4']);
+        []);
     getPiqueserverReleases(gotReleases, "piqueserver");
 
-    populateDownloads("voxlap", 
+    populateDownloads("launcher",
+        ['Windows XP or later',
+        'Microsoft .NET Framework 3.5'],
+
+        ['Windows 7 or later',
+        'Microsoft .NET Framework 3.5']);
+
+    getLauncherReleases(gotReleases, "launcher");
+
+    populateDownloads("voxlap",
         ['Your grandmother’s rig can run this game.'],
 
         ['Your mother’s rig can run this game.']);
     getVoxlapReleases(gotReleases, "voxlap");
-}); 
+
+    populateDownloads("pysnip",
+        ['Python 2.7'],
+
+        ['Python 2.7']);
+    getPysnipReleases(gotReleases, "pysnip");
+});
 </script>
